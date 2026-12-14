@@ -55,6 +55,8 @@ body {
   transform: rotate(-45deg);
 }
 
+.top-right { display: flex; align-items: center; gap: 12px; }
+
 .badge {
   font-size: 13px;
   color: var(--muted);
@@ -117,5 +119,6 @@ body {
   .layout { grid-template-columns: 1fr; gap: 0; padding: 20px 16px 80px; }
   .toc { display: none; }
   .top { padding: 12px 16px; }
+  .badge { display: none; }
   .hero { padding: 20px; }
 }
