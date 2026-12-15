@@ -69,22 +69,35 @@ const words = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, 
 function searchDocs({ query }) {
   const terms = [...new Set(words(String(query ?? '')))].filter((t) => t.length > 2);
   if (terms.length === 0) return 'Give at least one keyword of 3 letters or more.';
+  // Rare words count more than words every section uses, such as "payment".
+  const has = (section, t) => words(`${section.title} ${section.body}`).some((w) => w.startsWith(t));
+  const weight = Object.fromEntries(
+    terms.map((t) => [t, Math.log((SECTIONS.length + 1) / (SECTIONS.filter((s) => has(s, t)).length + 0.5))]),
+  );
   const scored = SECTIONS.map((section) => {
     const title = words(section.title);
     const body = words(section.body);
-    const score = terms.reduce(
-      (sum, t) => sum + title.filter((w) => w.startsWith(t)).length * 3 + body.filter((w) => w.startsWith(t)).length,
-      0,
-    );
+    const score = terms.reduce((sum, t) => {
+      const hits = title.filter((w) => w.startsWith(t)).length * 3 + Math.min(3, body.filter((w) => w.startsWith(t)).length);
+      return sum + hits * Math.max(0, weight[t]);
+    }, 0);
     return { section, score };
   })
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
   if (scored.length === 0) return `No section matches "${query}". Sections: ${SECTIONS.map((s) => s.id).join(', ')}.`;
-  return scored
-    .map(({ section }) => `[${section.id}] ${section.title}\n${section.body.split('\n').slice(0, 2).join(' ')}`)
-    .join('\n\n');
+  // Return the lines that hold the keywords, not the first lines of the section:
+  // an excerpt without the answer leads the model to say the docs don't cover it.
+  const matchingLines = (body) => {
+    const lines = body.split('\n');
+    const hits = lines.filter((line) => terms.some((t) => words(line).some((w) => w.startsWith(t))));
+    return (hits.length ? hits : lines).slice(0, 4).join('\n');
+  };
+  return (
+    scored.map(({ section }) => `[${section.id}] ${section.title}\n${matchingLines(section.body)}`).join('\n\n') +
+    '\n\nThese are matching lines only. Call read_section with an id for the full text before saying the docs do not cover something.'
+  );
 }
 
 function readSection({ id }) {
