@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repro: aiconnect-chat panel inside a header with backdrop-filter</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1.23/dist/aiconnect-elements.js" defer></script>
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px; border-bottom: 1px solid #ddd;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+    }
+    header.no-filter { backdrop-filter: none; background: #fff; }
+    main { max-width: 640px; margin: 24px auto; padding: 0 20px; }
+    code { background: #f2f2f2; padding: 1px 4px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <strong>Repro page</strong>
+    <aiconnect-chat variant="panel" launcher-label="Open panel"></aiconnect-chat>
+  </header>
+  <main>
+    <h1>Panel trapped by an ancestor's backdrop-filter</h1>
+    <ol>
+      <li>Click <b>Open panel</b> in the header. The panel opens squashed inside the header.</li>
+      <li>Close it, click <b>Remove backdrop-filter</b> below, and open it again. Now it opens at full height.</li>
+    </ol>
+    <p><button id="toggle" type="button">Remove backdrop-filter</button> <span id="state">Header has <code>backdrop-filter: blur(8px)</code>.</span></p>
+    <p>An ancestor with <code>backdrop-filter</code>, <code>filter</code> or <code>transform</code> becomes the containing block of <code>position: fixed</code> descendants, so the panel sizes itself to the header instead of the viewport.</p>
+    <p>Element: <code>@tensorpass/aiconnect-elements@0.1.23</code> from jsDelivr. No wallet is needed to see it.</p>
+  </main>
+  <script>
+    const header = document.getElementById('top');
+    document.getElementById('toggle').addEventListener('click', () => {
+      header.classList.toggle('no-filter');
+      const off = header.classList.contains('no-filter');
+      document.getElementById('toggle').textContent = off ? 'Restore backdrop-filter' : 'Remove backdrop-filter';
+      document.getElementById('state').innerHTML = off
+        ? 'Header has <code>backdrop-filter: none</code>.'
+        : 'Header has <code>backdrop-filter: blur(8px)</code>.';
+    });
+  </script>
+</body>
+</html>
