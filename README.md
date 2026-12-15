@@ -2,7 +2,7 @@
 
 A small static docs site for **Orbita Pay**, a made-up payments API, with an AI search bar and an AI chat panel that answer from the docs. The answers run on the visitor's own ChatGPT, Claude, Gemini or OpenRouter account through AI Wallet, so the site holds no AI key, has no backend and pays nothing per answer.
 
-**Live demo:** https://phferrarini.github.io/payments-docs-ai/
+**Live demo:** https://ferrph.github.io/payments-docs-ai/
 
 Built on [AI Connect](https://github.com/tensorpass/aiconnect), the open source SDK by TensorPass.
 
